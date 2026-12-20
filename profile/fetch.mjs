@@ -7,56 +7,48 @@ const CONFIG_PATH = path.join(__dirname, "config.json");
 const DATA_DIR = path.join(__dirname, "data");
 const OUT_PATH = path.join(DATA_DIR, "github.json");
 
-const QUERY = `
-query($login: String!) {
-  user(login: $login) {
-    login
-    name
-    followers {
-      totalCount
-    }
-    repositories(
-      first: 100
-      ownerAffiliations: OWNER
-      isFork: false
-      privacy: PUBLIC
-      orderBy: { field: STARGAZERS, direction: DESC }
-    ) {
-      totalCount
-      nodes {
-        name
-        stargazerCount
-        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
-          edges {
-            size
-            node {
-              name
-              color
-            }
-          }
-        }
-      }
-    }
-    contributionsCollection {
-      totalCommitContributions
-      totalPullRequestContributions
-      totalIssueContributions
-      totalRepositoryContributions
-      restrictedContributionsCount
-      contributionCalendar {
-        totalContributions
-        weeks {
-          contributionDays {
-            date
-            contributionCount
-            weekday
-          }
+const REPO_FIELDS = `
+  followers { totalCount }
+  repositories(
+    first: 100
+    ownerAffiliations: OWNER
+    isFork: false
+    orderBy: { field: STARGAZERS, direction: DESC }
+  ) {
+    totalCount
+    nodes {
+      name
+      isPrivate
+      stargazerCount
+      languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+        edges {
+          size
+          node { name color }
         }
       }
     }
   }
-}
+  contributionsCollection {
+    totalCommitContributions
+    totalPullRequestContributions
+    totalIssueContributions
+    totalRepositoryContributions
+    restrictedContributionsCount
+    contributionCalendar {
+      totalContributions
+      weeks {
+        contributionDays {
+          date
+          contributionCount
+          weekday
+        }
+      }
+    }
+  }
 `;
+
+const VIEWER_QUERY = `query { viewer { login name ${REPO_FIELDS} } }`;
+const USER_QUERY = `query($login: String!) { user(login: $login) { login name ${REPO_FIELDS} } }`;
 
 function computeStreaks(days) {
   let longest = { count: 0, start: "", end: "" };
@@ -78,9 +70,7 @@ function computeStreaks(days) {
 
   let current = { count: 0, start: "", end: "" };
   let idx = days.length - 1;
-  if (idx >= 0 && days[idx].contributionCount === 0) {
-    idx -= 1;
-  }
+  if (idx >= 0 && days[idx].contributionCount === 0) idx -= 1;
   if (idx >= 0 && days[idx].contributionCount > 0) {
     const end = days[idx].date;
     let start = end;
@@ -118,38 +108,53 @@ function aggregateLanguages(repoNodes) {
   }));
 }
 
-async function main() {
-  const token = process.env.GITHUB_TOKEN?.trim();
-  if (!token) {
-    console.log("GITHUB_TOKEN is not set. Skipping GitHub API fetch (render will use existing data or sample data).");
-    return;
-  }
-
-  const config = JSON.parse(await fs.readFile(CONFIG_PATH, "utf8"));
+async function runGraphQL(token, query, variables, userAgent) {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "User-Agent": `${config.username}-profile-cards`,
+      "User-Agent": userAgent,
     },
-    body: JSON.stringify({
-      query: QUERY,
-      variables: { login: config.username },
-    }),
+    body: JSON.stringify({ query, variables }),
   });
-
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`GitHub GraphQL failed (${res.status}): ${text}`);
   }
+  return res.json();
+}
 
-  const payload = await res.json();
-  if (payload.errors?.length) {
-    throw new Error(`GitHub GraphQL errors: ${JSON.stringify(payload.errors)}`);
+async function main() {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (!token) {
+    console.log("GITHUB_TOKEN is not set. Skipping GitHub API fetch.");
+    return;
   }
 
-  const user = payload.data?.user;
+  const config = JSON.parse(await fs.readFile(CONFIG_PATH, "utf8"));
+  const ua = `${config.username}-profile-cards`;
+
+  let existing = null;
+  try {
+    existing = JSON.parse(await fs.readFile(OUT_PATH, "utf8"));
+  } catch {
+    existing = null;
+  }
+
+  // Try viewer first (returns private repos when token has repo scope); fall back to user(login) for Actions GITHUB_TOKEN
+  let user = null;
+  const viewerPayload = await runGraphQL(token, VIEWER_QUERY, {}, ua);
+  if (!viewerPayload.errors?.length && viewerPayload.data?.viewer?.login?.toLowerCase() === config.username.toLowerCase()) {
+    user = viewerPayload.data.viewer;
+  } else {
+    const userPayload = await runGraphQL(token, USER_QUERY, { login: config.username }, ua);
+    if (userPayload.errors?.length) {
+      throw new Error(`GitHub GraphQL errors: ${JSON.stringify(userPayload.errors)}`);
+    }
+    user = userPayload.data?.user;
+  }
+
   if (!user) {
     throw new Error(`GitHub user "${config.username}" not found.`);
   }
@@ -159,13 +164,19 @@ async function main() {
   const allDays = weeks.flatMap((w) => w.contributionDays);
   const streaks = computeStreaks(allDays);
   const repoNodes = user.repositories.nodes ?? [];
+  const privateCount = repoNodes.filter((r) => r.isPrivate).length;
   const stars = repoNodes.reduce((sum, r) => sum + (r.stargazerCount ?? 0), 0);
-  const languages = aggregateLanguages(repoNodes);
+  const freshLanguages = aggregateLanguages(repoNodes);
+
+  // If this run could NOT read private repos (e.g. default Actions GITHUB_TOKEN),
+  // preserve existing private-inclusive languages & repo count so we never downgrade them.
+  const keepExistingPrivate = privateCount === 0 && existing?.includesPrivateRepos === true;
 
   const output = {
     fetchedAt: new Date().toISOString(),
     sample: false,
     login: user.login,
+    includesPrivateRepos: keepExistingPrivate ? true : privateCount > 0,
     followers: user.followers?.totalCount ?? 0,
     stats: {
       contributions: cc.contributionCalendar.totalContributions ?? 0,
@@ -173,11 +184,11 @@ async function main() {
       restricted: cc.restrictedContributionsCount ?? 0,
       prs: cc.totalPullRequestContributions ?? 0,
       issues: cc.totalIssueContributions ?? 0,
-      stars,
-      repos: user.repositories.totalCount ?? 0,
+      stars: keepExistingPrivate ? Math.max(stars, existing.stats.stars ?? 0) : stars,
+      repos: keepExistingPrivate ? existing.stats.repos : user.repositories.totalCount ?? 0,
     },
     streaks,
-    languages,
+    languages: keepExistingPrivate ? existing.languages : freshLanguages,
     weeks: weeks.map((w) =>
       w.contributionDays.map((d) => ({
         date: d.date,
@@ -191,7 +202,8 @@ async function main() {
   await fs.writeFile(OUT_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
   console.log(
     `Fetched GitHub data for ${output.login}: ${output.stats.contributions} contributions, ` +
-      `${output.stats.repos} public repos, longest streak ${output.streaks.longest.count} days.`
+      `${output.stats.repos} repos (${output.includesPrivateRepos ? "public + private" : "public only"}), ` +
+      `longest streak ${output.streaks.longest.count} days.`
   );
 }
 
