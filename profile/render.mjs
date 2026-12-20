@@ -1070,7 +1070,10 @@ async function renderProjectCard(project, index, colors, mode, fonts) {
     body += `<rect x="${28 + s * 11}" y="27" width="8" height="8" rx="2" fill="${colors.squares[Math.min(4, s + 1)]}"/>`;
   }
   body += `<text x="80" y="37" font-size="18.5" font-weight="700" fill="${colors.text}">${esc(project.name)}</text>`;
-  body += `<text x="${W - 28}" y="37" text-anchor="end" font-size="17" font-weight="400" fill="${colors.muted}">↗</text>`;
+  body +=
+    `<g transform="translate(${W - 41}, 25)" fill="none" stroke="${colors.muted}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+    `<path d="M1.5 11.5L11.5 1.5M4 1.5h7.5v7.5"/>` +
+    `</g>`;
 
   descLines.forEach((line, li) => {
     body += `<text x="28" y="${78 + li * 26}" font-size="14.5" font-weight="400" fill="${colors.muted}">${esc(line)}</text>`;
@@ -1120,7 +1123,9 @@ async function renderLinkCard(link, index, colors, mode, fonts) {
     `<g transform="translate(24, 24)">${iconMarkup}</g>` +
     `<text x="84" y="43" font-size="16" font-weight="700" fill="${colors.text}">${esc(link.label)}</text>` +
     `<text x="84" y="64" font-size="12" font-weight="400" fill="${colors.muted}">${esc(link.handle)}</text>` +
-    `<text x="${W - 22}" y="42" text-anchor="end" font-size="15" font-weight="400" fill="${colors.muted}">↗</text>` +
+    `<g transform="translate(${W - 35}, 30)" fill="none" stroke="${colors.muted}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+    `<path d="M1.5 10.5L10.5 1.5M3.5 1.5h7v7"/>` +
+    `</g>` +
     `</g>`;
 
   const fontCss = await buildFontFaceCss(fonts.f400, fonts.f700, chars, true);
