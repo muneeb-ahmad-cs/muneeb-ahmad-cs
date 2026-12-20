@@ -405,80 +405,18 @@ function buildSampleData() {
   };
 }
 
-// ---------- CARD 1: HEADER (1280 x 420) ----------
-async function renderHeaderCard(config, colors, mode, portrait, fonts) {
+// ---------- CARD 1: HEADER (1280 x 380, full-width MUNEEB contribution-square banner) ----------
+async function renderHeaderCard(config, colors, mode, _portrait, fonts) {
   const W = 1280;
-  const H = 420;
-  const pad = 34;
+  const H = 380;
+  const padX = 48;
+  const gridTop = 42;
 
-  // Portrait panel on left: crisp M. portfolio monogram rendered in GitHub green contribution squares
-  // Uses an SVG <pattern> for empty cells so total DOM rects stay tiny (~100 rects, zero scroll lag).
-  const pBoxSize = 352;
-  const pInner = 312;
-  const M_N = 16;
-  const pCell = pInner / M_N;
-  const pGap = 3.2;
-  const sz = (pCell - pGap).toFixed(2);
-  const pOffsetX = pad + (pBoxSize - pInner) / 2;
-  const pOffsetY = pad + (pBoxSize - pInner) / 2;
-  const emptySq = colors.squares[0];
-  const patId = `pg-${mode}`;
-
-  // Shift M slightly left inside the 16x16 grid and add the signature "." dot at bottom-right
-  let portraitSvg =
-    `<defs><pattern id="${patId}" width="${pCell.toFixed(3)}" height="${pCell.toFixed(3)}" patternUnits="userSpaceOnUse">` +
-    `<rect x="0" y="0" width="${sz}" height="${sz}" rx="3.5" fill="${emptySq}" opacity="${mode === "dark" ? "0.62" : "0.78"}"/>` +
-    `</pattern></defs>` +
-    `<rect x="${pad}" y="${pad}" width="${pBoxSize}" height="${pBoxSize}" rx="12" fill="${colors.tile}" stroke="${colors.border}" stroke-width="1"/>` +
-    `<g transform="translate(${pOffsetX.toFixed(1)},${pOffsetY.toFixed(1)})">` +
-    `<rect x="0" y="0" width="${pInner}" height="${pInner}" fill="url(#${patId})"/>`;
-
-  const mSquares = [
-    // Exact crisp M. monogram matching D:\Development\Website\Portfolio\src\app\icon.svg
-    // Rows 3..12 (10 rows tall), Cols 1..11 (M) + Cols 13..14 rows 11..12 (dot .)
-    "................",
-    "................",
-    "................",
-    ".##......##.....",
-    ".###....###.....",
-    ".####..####.....",
-    ".##.####.##.....",
-    ".##..##..##.....",
-    ".##..##..##.....",
-    ".##......##.....",
-    ".##......##.....",
-    ".##......##..##.",
-    ".##......##..##.",
-    "................",
-    "................",
-    "................",
-  ];
-  const litMain = mode === "dark" ? colors.squares[3] : colors.squares[3];
-  const litHi = mode === "dark" ? colors.squares[4] : colors.squares[4];
-  const litMid = mode === "dark" ? colors.squares[2] : colors.squares[2];
-  for (let y = 0; y < M_N; y++) {
-    for (let x = 0; x < M_N; x++) {
-      if (mSquares[y][x] !== "#") continue;
-      const isDot = x >= 13 && y >= 11;
-      const col = isDot
-        ? litHi
-        : y <= 5
-          ? litHi
-          : y <= 9
-            ? litMain
-            : litMid;
-      const rx = (x * pCell).toFixed(2);
-      const ry = (y * pCell).toFixed(2);
-      portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="3.5" fill="${col}"/>`;
-    }
-  }
-  portraitSvg += `</g>`;
-
-  // Name pixel grid on right
+  // Name pixel grid spanning the full card width cleanly
   const name = config.displayName.toUpperCase().replace(/[^A-Z0-9 .-]/g, "");
   const charCols = name.split("").map((ch) => PIXEL_FONT[ch] || PIXEL_FONT[" "]);
   const textCols = charCols.reduce((acc, rows, i) => acc + rows[0].length + (i < charCols.length - 1 ? 1 : 0), 0);
-  const cols = Math.max(textCols + 2, 37);
+  const cols = Math.max(textCols + 10, 49);
   const rows = 9;
   const startCol = Math.floor((cols - textCols) / 2);
   const startRow = 1;
@@ -498,67 +436,60 @@ async function renderHeaderCard(config, colors, mode, portrait, fonts) {
     curCol += gw + 1;
   }
 
-  const areaX = pad + pBoxSize + 44;
-  const areaW = W - areaX - pad;
-  const nGap = 4;
+  const areaW = W - padX * 2;
+  const nGap = 4.5;
   const nCell = (areaW - (cols - 1) * nGap) / cols;
   const gridW = cols * nCell + (cols - 1) * nGap;
   const gridH = rows * nCell + (rows - 1) * nGap;
-  const gridX = areaX;
-  const gridY = 66;
+  const gridX = (W - gridW) / 2;
+  const gridY = gridTop;
   const rand = seededRand(2026);
 
-  let nameGridSvg = "";
   const litColor = mode === "dark" ? "#39D353" : "#1F883D";
   const sweepColor = mode === "dark" ? "#89F29B" : "#40C463";
+  const emptyCol = colors.squares[0];
 
+  let nameGridSvg = "";
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const px = gridX + c * (nCell + nGap);
       const py = gridY + r * (nCell + nGap);
-      const isLit = active[r][c] === 1;
-      const noiseLvl = rand() < 0.45 ? 0 : rand() < 0.72 ? 1 : rand() < 0.9 ? 2 : 3;
-      const noiseCol = colors.squares[noiseLvl];
-      const emptyCol = colors.squares[0];
-      const colBucket = Math.min(12, Math.floor((c / cols) * 13));
-
-      if (isLit) {
-        nameGridSvg +=
-          `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${nCell.toFixed(1)}" height="${nCell.toFixed(1)}" rx="4" fill="${noiseCol}" opacity="${mode === "dark" ? "0.55" : "0.7"}"/>` +
-          `<rect class="n${colBucket}" x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${nCell.toFixed(1)}" height="${nCell.toFixed(1)}" rx="4" fill="${litColor}"/>`;
+      if (active[r][c] === 1) {
+        nameGridSvg += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${nCell.toFixed(1)}" height="${nCell.toFixed(1)}" rx="4" fill="${litColor}"/>`;
       } else {
-        nameGridSvg += `<rect class="bg${colBucket % 4}" x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${nCell.toFixed(1)}" height="${nCell.toFixed(1)}" rx="4" fill="${emptyCol}" opacity="${mode === "dark" ? "0.62" : "0.72"}"/>`;
+        const faint = rand() < 0.08 ? colors.squares[1] : emptyCol;
+        const op = rand() < 0.08 ? (mode === "dark" ? "0.28" : "0.35") : mode === "dark" ? "0.52" : "0.68";
+        nameGridSvg += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${nCell.toFixed(1)}" height="${nCell.toFixed(1)}" rx="4" fill="${faint}" opacity="${op}"/>`;
       }
     }
   }
 
-  // Subtle green shimmer band across the name grid
+  // Smooth green shimmer band across MUNEEB
   const clipId = `nameClip-${mode}`;
   nameGridSvg +=
-    `<defs><clipPath id="${clipId}"><rect x="${gridX}" y="${gridY}" width="${gridW}" height="${gridH}" rx="4"/></clipPath>` +
+    `<defs><clipPath id="${clipId}"><rect x="${gridX.toFixed(1)}" y="${gridY}" width="${gridW.toFixed(1)}" height="${gridH.toFixed(1)}" rx="4"/></clipPath>` +
     `<linearGradient id="sweep-${mode}" x1="0" y1="0" x2="1" y2="0">` +
     `<stop offset="0%" stop-color="${sweepColor}" stop-opacity="0"/>` +
-    `<stop offset="50%" stop-color="${sweepColor}" stop-opacity="${mode === "dark" ? "0.35" : "0.24"}"/>` +
+    `<stop offset="50%" stop-color="${sweepColor}" stop-opacity="${mode === "dark" ? "0.34" : "0.24"}"/>` +
     `<stop offset="100%" stop-color="${sweepColor}" stop-opacity="0"/></linearGradient></defs>` +
-    `<g clip-path="url(#${clipId})"><rect class="sweep" x="${gridX - 180}" y="${gridY}" width="180" height="${gridH}" fill="url(#sweep-${mode})"/></g>`;
+    `<g clip-path="url(#${clipId})"><rect class="sweep" x="${(gridX - 220).toFixed(1)}" y="${gridY}" width="220" height="${gridH.toFixed(1)}" fill="url(#sweep-${mode})"/></g>`;
 
-  // Role & location below the name grid
-  const textY = gridY + gridH + 58;
+  // Clean divider + role + location/handle row
+  const divY = gridY + gridH + 26;
+  const textY = divY + 34;
   const roleSvg =
-    `<text x="${gridX}" y="${textY}" font-size="22" font-weight="700" fill="${colors.text}" class="meta">${esc(config.role)}</text>` +
-    `<rect x="${gridX}" y="${textY + 23}" width="10" height="10" rx="2.2" fill="${colors.accent}" class="meta"/>` +
-    `<text x="${gridX + 20}" y="${textY + 33}" font-size="16" font-weight="400" fill="${colors.muted}" class="meta">${esc(config.location)}</text>`;
+    `<line x1="${padX}" y1="${divY.toFixed(1)}" x2="${W - padX}" y2="${divY.toFixed(1)}" stroke="${colors.border}" stroke-width="1"/>` +
+    `<text x="${padX}" y="${textY.toFixed(1)}" font-size="22" font-weight="700" fill="${colors.text}">${esc(config.role)}</text>` +
+    `<rect x="${padX}" y="${(textY + 20).toFixed(1)}" width="10" height="10" rx="2.2" fill="${colors.accent}"/>` +
+    `<text x="${padX + 20}" y="${(textY + 30).toFixed(1)}" font-size="15.5" font-weight="400" fill="${colors.muted}">${esc(config.location)}</text>` +
+    `<text x="${W - padX}" y="${(textY + 14).toFixed(1)}" text-anchor="end" font-size="15" font-weight="400" fill="${colors.muted}">@${esc(config.username)}</text>`;
 
-  // Subtle status row on far right bottom matching minimal aesthetic
-  const subInfo = `${config.username}`;
-  const subSvg = `<text x="${gridX + gridW}" y="${textY + 33}" text-anchor="end" font-size="13.5" font-weight="400" fill="${colors.muted}" class="meta">${esc(subInfo)}</text>`;
-
-  // Keep everything 100% solid & readable; only run a calm light shimmer across MUNEEB
+  // Only one lightweight GPU transform shimmer across MUNEEB
   const css =
-    `@keyframes sweepAnim{0%{transform:translateX(0);opacity:0} 12%{opacity:1} 45%{transform:translateX(${gridW + 240}px);opacity:0} 100%{transform:translateX(${gridW + 240}px);opacity:0}} ` +
+    `@keyframes sweepAnim{0%{transform:translateX(0);opacity:0} 12%{opacity:1} 45%{transform:translateX(${(gridW + 260).toFixed(0)}px);opacity:0} 100%{transform:translateX(${(gridW + 260).toFixed(0)}px);opacity:0}} ` +
     `.sweep{animation:sweepAnim 7s ease-in-out infinite;}`;
 
-  const chars = config.role + config.location + config.username;
+  const chars = config.role + config.location + "@" + config.username;
   const fontCss = await buildFontFaceCss(fonts.f400, fonts.f700, chars, true);
 
   return svgShell({
@@ -566,7 +497,7 @@ async function renderHeaderCard(config, colors, mode, portrait, fonts) {
     height: H,
     title: `${config.displayName} — ${config.role}`,
     css,
-    body: portraitSvg + nameGridSvg + roleSvg + subSvg,
+    body: nameGridSvg + roleSvg,
     fontCss,
     themeColors: colors,
   });
