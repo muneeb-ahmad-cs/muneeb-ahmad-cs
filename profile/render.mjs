@@ -411,37 +411,65 @@ async function renderHeaderCard(config, colors, mode, portrait, fonts) {
   const H = 420;
   const pad = 34;
 
-  // Portrait panel on left (44x44 grid; SVG <pattern> renders empty cells as 1 element for zero scroll lag)
+  // Portrait panel on left: crisp M. portfolio monogram rendered in GitHub green contribution squares
+  // Uses an SVG <pattern> for empty cells so total DOM rects stay tiny (~100 rects, zero scroll lag).
   const pBoxSize = 352;
-  const pInner = 336;
-  const N = portrait ? portrait.size : 44;
-  const pCell = pInner / N;
-  const pGap = 0.65;
+  const pInner = 312;
+  const M_N = 16;
+  const pCell = pInner / M_N;
+  const pGap = 3.2;
+  const sz = (pCell - pGap).toFixed(2);
   const pOffsetX = pad + (pBoxSize - pInner) / 2;
   const pOffsetY = pad + (pBoxSize - pInner) / 2;
-
   const emptySq = colors.squares[0];
-  const sz = (pCell - pGap).toFixed(2);
   const patId = `pg-${mode}`;
+
+  // Shift M slightly left inside the 16x16 grid and add the signature "." dot at bottom-right
   let portraitSvg =
     `<defs><pattern id="${patId}" width="${pCell.toFixed(3)}" height="${pCell.toFixed(3)}" patternUnits="userSpaceOnUse">` +
-    `<rect x="0" y="0" width="${sz}" height="${sz}" rx="1.2" fill="${emptySq}" opacity="${mode === "dark" ? "0.34" : "0.52"}"/>` +
+    `<rect x="0" y="0" width="${sz}" height="${sz}" rx="3.5" fill="${emptySq}" opacity="${mode === "dark" ? "0.62" : "0.78"}"/>` +
     `</pattern></defs>` +
     `<rect x="${pad}" y="${pad}" width="${pBoxSize}" height="${pBoxSize}" rx="12" fill="${colors.tile}" stroke="${colors.border}" stroke-width="1"/>` +
     `<g transform="translate(${pOffsetX.toFixed(1)},${pOffsetY.toFixed(1)})">` +
     `<rect x="0" y="0" width="${pInner}" height="${pInner}" fill="url(#${patId})"/>`;
-  if (portrait) {
-    for (let y = 0; y < N; y++) {
-      for (let x = 0; x < N; x++) {
-        const idx = y * N + x;
-        const lv = portrait.levels[idx];
-        if (lv < 0) continue;
-        const rx = (x * pCell).toFixed(2);
-        const ry = (y * pCell).toFixed(2);
-        const rampIdx = mode === "dark" ? lv : 6 - lv;
-        const col = colors.portraitRamp[rampIdx];
-        portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="1.2" fill="${col}"/>`;
-      }
+
+  const mSquares = [
+    // Exact crisp M. monogram matching D:\Development\Website\Portfolio\src\app\icon.svg
+    // Rows 3..12 (10 rows tall), Cols 1..11 (M) + Cols 13..14 rows 11..12 (dot .)
+    "................",
+    "................",
+    "................",
+    ".##......##.....",
+    ".###....###.....",
+    ".####..####.....",
+    ".##.####.##.....",
+    ".##..##..##.....",
+    ".##..##..##.....",
+    ".##......##.....",
+    ".##......##.....",
+    ".##......##..##.",
+    ".##......##..##.",
+    "................",
+    "................",
+    "................",
+  ];
+  const litMain = mode === "dark" ? colors.squares[3] : colors.squares[3];
+  const litHi = mode === "dark" ? colors.squares[4] : colors.squares[4];
+  const litMid = mode === "dark" ? colors.squares[2] : colors.squares[2];
+  for (let y = 0; y < M_N; y++) {
+    for (let x = 0; x < M_N; x++) {
+      if (mSquares[y][x] !== "#") continue;
+      const isDot = x >= 13 && y >= 11;
+      const col = isDot
+        ? litHi
+        : y <= 5
+          ? litHi
+          : y <= 9
+            ? litMain
+            : litMid;
+      const rx = (x * pCell).toFixed(2);
+      const ry = (y * pCell).toFixed(2);
+      portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="3.5" fill="${col}"/>`;
     }
   }
   portraitSvg += `</g>`;
