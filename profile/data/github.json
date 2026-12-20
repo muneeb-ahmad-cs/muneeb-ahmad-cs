@@ -1,13 +1,13 @@
 {
-  "fetchedAt": "2026-12-20T07:28:58.109Z",
+  "fetchedAt": "2026-12-20T07:51:33.343Z",
   "sample": false,
   "login": "muneeb-ahmad-cs",
   "includesPrivateRepos": true,
   "followers": 1,
   "stats": {
-    "contributions": 1297,
+    "contributions": 1298,
     "commits": 15,
-    "restricted": 1275,
+    "restricted": 1276,
     "prs": 0,
     "issues": 0,
     "stars": 0,
@@ -29,98 +29,98 @@
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "size": 10694053,
-      "percent": 73.62088201152126
-    },
-    {
-      "name": "Dart",
-      "color": "#00B4AB",
-      "size": 830426,
-      "percent": 5.716887186298736
-    },
-    {
-      "name": "Kotlin",
-      "color": "#A97BFF",
-      "size": 768916,
-      "percent": 5.29343496920867
-    },
-    {
-      "name": "JavaScript",
-      "color": "#f1e05a",
-      "size": 430209,
-      "percent": 2.96168029364494
-    },
-    {
-      "name": "Astro",
-      "color": "#ff5a03",
-      "size": 391672,
-      "percent": 2.6963806986197425
+      "size": 3.8038,
+      "percent": 25.358523162103808
     },
     {
       "name": "Python",
       "color": "#3572A5",
-      "size": 350556,
-      "percent": 2.4133265390054497
+      "size": 2.5656,
+      "percent": 17.104208148795156
     },
     {
-      "name": "PLpgSQL",
-      "color": "#336790",
-      "size": 290730,
-      "percent": 2.001467453659485
+      "name": "Kotlin",
+      "color": "#A97BFF",
+      "size": 2.0141,
+      "percent": 13.427336420953589
     },
     {
-      "name": "CSS",
-      "color": "#663399",
-      "size": 272766,
-      "percent": 1.87779820267906
+      "name": "JavaScript",
+      "color": "#f1e05a",
+      "size": 1.8713,
+      "percent": 12.475571678159286
     },
     {
-      "name": "HTML",
-      "color": "#e34c26",
-      "size": 197819,
-      "percent": 1.3618418815239763
+      "name": "Dart",
+      "color": "#00B4AB",
+      "size": 1.7651,
+      "percent": 11.767049749795069
     },
     {
       "name": "Jupyter Notebook",
       "color": "#DA5B0B",
-      "size": 196713,
-      "percent": 1.354227865069715
+      "size": 1,
+      "percent": 6.666666666666667
+    },
+    {
+      "name": "CSS",
+      "color": "#663399",
+      "size": 0.7935,
+      "percent": 5.289956948957845
+    },
+    {
+      "name": "HTML",
+      "color": "#e34c26",
+      "size": 0.5152,
+      "percent": 3.4345650084683794
+    },
+    {
+      "name": "Astro",
+      "color": "#ff5a03",
+      "size": 0.4194,
+      "percent": 2.796327888421611
     },
     {
       "name": "C++",
       "color": "#f34b7d",
-      "size": 52716,
-      "percent": 0.3629118367114278
+      "size": 0.112,
+      "percent": 0.7469802181172034
     },
     {
       "name": "CMake",
       "color": "#DA3434",
-      "size": 39828,
-      "percent": 0.27418720374350763
+      "size": 0.0847,
+      "percent": 0.5643586032167079
+    },
+    {
+      "name": "PLpgSQL",
+      "color": "#336790",
+      "size": 0.0327,
+      "percent": 0.2180567701384405
     },
     {
       "name": "Swift",
       "color": "#F05138",
-      "size": 5240,
-      "percent": 0.03607364034387817
+      "size": 0.0111,
+      "percent": 0.07425025310976072
     },
     {
       "name": "C",
       "color": "#555555",
-      "size": 2976,
-      "percent": 0.020487624744920125
+      "size": 0.0063,
+      "percent": 0.042169609399741965
     },
     {
       "name": "Dockerfile",
       "color": "#384d54",
-      "size": 1146,
-      "percent": 0.007889387754596256
+      "size": 0.0049,
+      "percent": 0.03290196162873323
     },
     {
       "name": "Objective-C",
       "color": "#438eff",
-      "size": 76,
-      "percent": 0.000523205470636401
+      "size": 0.0002,
+      "percent": 0.001076912068004163
     }
   ],
   "weeks": [
@@ -2051,7 +2051,7 @@
     [
       {
         "date": "2026-12-20",
-        "count": 14,
+        "count": 15,
         "weekday": 0
       }
     ]

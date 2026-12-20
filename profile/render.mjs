@@ -296,13 +296,13 @@ function cardHeaderMarkup({ x = 28, y = 38, title, meta, colors, sample = false,
   return out;
 }
 
-// Compute high-resolution 56x56 portrait matrix directly from transparent PNG alpha
+// Compute crisp 44x44 portrait matrix directly from transparent PNG alpha
 async function loadPortraitGrid() {
-  const N = 56;
+  const N = 44;
   try {
     const { data, info } = await sharp(AVATAR_PATH)
-      .sharpen({ sigma: 1.15 })
-      .resize(N, N, { fit: "cover", position: "top", kernel: "lanczos3" })
+      .sharpen({ sigma: 1.0 })
+      .resize(N, N, { fit: "cover", position: "centre", kernel: "lanczos3" })
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
@@ -411,35 +411,40 @@ async function renderHeaderCard(config, colors, mode, portrait, fonts) {
   const H = 420;
   const pad = 34;
 
-  // Portrait panel on left (56x56 high-resolution contribution-square grid)
+  // Portrait panel on left (44x44 grid; SVG <pattern> renders empty cells as 1 element for zero scroll lag)
   const pBoxSize = 352;
   const pInner = 336;
-  const N = portrait ? portrait.size : 56;
+  const N = portrait ? portrait.size : 44;
   const pCell = pInner / N;
-  const pGap = 0.45;
+  const pGap = 0.65;
   const pOffsetX = pad + (pBoxSize - pInner) / 2;
   const pOffsetY = pad + (pBoxSize - pInner) / 2;
 
-  let portraitSvg = `<rect x="${pad}" y="${pad}" width="${pBoxSize}" height="${pBoxSize}" rx="12" fill="${colors.tile}" stroke="${colors.border}" stroke-width="1"/>`;
+  const emptySq = colors.squares[0];
+  const sz = (pCell - pGap).toFixed(2);
+  const patId = `pg-${mode}`;
+  let portraitSvg =
+    `<defs><pattern id="${patId}" width="${pCell.toFixed(3)}" height="${pCell.toFixed(3)}" patternUnits="userSpaceOnUse">` +
+    `<rect x="0" y="0" width="${sz}" height="${sz}" rx="1.2" fill="${emptySq}" opacity="${mode === "dark" ? "0.34" : "0.52"}"/>` +
+    `</pattern></defs>` +
+    `<rect x="${pad}" y="${pad}" width="${pBoxSize}" height="${pBoxSize}" rx="12" fill="${colors.tile}" stroke="${colors.border}" stroke-width="1"/>` +
+    `<g transform="translate(${pOffsetX.toFixed(1)},${pOffsetY.toFixed(1)})">` +
+    `<rect x="0" y="0" width="${pInner}" height="${pInner}" fill="url(#${patId})"/>`;
   if (portrait) {
-    const emptySq = colors.squares[0];
-    const sz = (pCell - pGap).toFixed(2);
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const idx = y * N + x;
         const lv = portrait.levels[idx];
-        const rx = (pOffsetX + x * pCell).toFixed(2);
-        const ry = (pOffsetY + y * pCell).toFixed(2);
-        if (lv < 0) {
-          portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="1.1" fill="${emptySq}" opacity="${mode === "dark" ? "0.34" : "0.52"}"/>`;
-        } else {
-          const rampIdx = mode === "dark" ? lv : 6 - lv;
-          const col = colors.portraitRamp[rampIdx];
-          portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="1.1" fill="${col}"/>`;
-        }
+        if (lv < 0) continue;
+        const rx = (x * pCell).toFixed(2);
+        const ry = (y * pCell).toFixed(2);
+        const rampIdx = mode === "dark" ? lv : 6 - lv;
+        const col = colors.portraitRamp[rampIdx];
+        portraitSvg += `<rect x="${rx}" y="${ry}" width="${sz}" height="${sz}" rx="1.2" fill="${col}"/>`;
       }
     }
   }
+  portraitSvg += `</g>`;
 
   // Name pixel grid on right
   const name = config.displayName.toUpperCase().replace(/[^A-Z0-9 .-]/g, "");
@@ -566,9 +571,7 @@ async function renderAboutCard(config, colors, mode, fonts) {
   body += `<line class="branch" x1="${lineX}" y1="${startY}" x2="${lineX}" y2="${startY + lineLen}" stroke="${colors.accent}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${lineLen}" stroke-dashoffset="0"/>`;
 
   let chars = "about git log --graph (HEAD -> main) ";
-  let css =
-    `@keyframes headPulse{0%,100%{opacity:0.25} 50%{opacity:0.85}} ` +
-    `.head-ring{animation:headPulse 3.2s ease-in-out infinite;}`;
+  const css = "";
 
   commits.forEach((item, i) => {
     const cy = startY + i * rowH;
@@ -583,7 +586,7 @@ async function renderAboutCard(config, colors, mode, fonts) {
     body += `<g>`;
     body += `<circle cx="${lineX}" cy="${cy - 4}" r="${isHead ? 6 : 5}" fill="${colors.accent}" stroke="${colors.card}" stroke-width="2"/>`;
     if (isHead) {
-      body += `<circle class="head-ring" cx="${lineX}" cy="${cy - 4}" r="10" fill="none" stroke="${colors.accent}" stroke-width="1.4" opacity="0.5"/>`;
+      body += `<circle cx="${lineX}" cy="${cy - 4}" r="10" fill="none" stroke="${colors.accent}" stroke-width="1.4" opacity="0.45"/>`;
     }
     body += `<text x="${hashX}" y="${cy + 1}" font-size="14.5" font-weight="400" fill="${hashColor}">${esc(h)}</text>`;
     if (isHead) {
@@ -777,7 +780,7 @@ async function renderLanguagesCard(data, colors, mode, fonts) {
   const W = 630;
   const H = 350;
   const meta = data.sample ? "" : data.includesPrivateRepos ? "public + private" : "public repos";
-  const caption = data.includesPrivateRepos ? "1 square = 1% of all code" : "1 square = 1% of public code";
+  const caption = data.includesPrivateRepos ? "1 square = 1% (by repo)" : "1 square = 1% (public)";
   let body = cardHeaderMarkup({
     x: 28,
     y: 40,
@@ -900,10 +903,8 @@ async function renderStreakCard(data, colors, mode, fonts) {
   // Collect longest streak days so we can light them up subtly
   const streakCoords = [];
 
-  // Keep all 53 weeks solid; only breathe softly on the longest-streak outline
-  const css =
-    `@keyframes skGlow{0%,100%{opacity:0.65} 50%{opacity:1}} ` +
-    `.sk-ring{animation:skGlow 3.6s ease-in-out infinite;}`;
+  // Static zero-lag heatmap; crisp outline highlights the longest streak cleanly
+  const css = "";
 
   weeks.forEach((week, wi) => {
     week.forEach((day) => {
@@ -918,10 +919,10 @@ async function renderStreakCard(data, colors, mode, fonts) {
     });
   });
 
-  // Subtle glowing outline on longest streak days (always visible, zero flashing)
+  // Static crisp highlight outline on longest streak days (zero repaint/scroll lag)
   const hlColor = mode === "dark" ? "#A7F3B5" : "#0D4420";
   streakCoords.forEach((sc) => {
-    body += `<rect class="sk-ring" x="${(sc.x - 0.6).toFixed(1)}" y="${(sc.y - 0.6).toFixed(1)}" width="${(sz + 1.2).toFixed(1)}" height="${(sz + 1.2).toFixed(1)}" rx="3.2" fill="none" stroke="${hlColor}" stroke-width="1.6"/>`;
+    body += `<rect x="${(sc.x - 0.6).toFixed(1)}" y="${(sc.y - 0.6).toFixed(1)}" width="${(sz + 1.2).toFixed(1)}" height="${(sz + 1.2).toFixed(1)}" rx="3.2" fill="none" stroke="${hlColor}" stroke-width="1.6"/>`;
   });
 
   // Legend below heatmap

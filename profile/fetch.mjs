@@ -86,25 +86,31 @@ function computeStreaks(days) {
   return { current, longest };
 }
 
-function aggregateLanguages(repoNodes) {
+function aggregateLanguages(repoNodes, excludeRepoName = "") {
+  // Equal weight per project repo so one large TypeScript monorepo doesn't drown out Python/Dart/Kotlin
   const totals = new Map();
+  const lowerExclude = excludeRepoName.toLowerCase();
   for (const repo of repoNodes) {
+    if (lowerExclude && repo.name.toLowerCase() === lowerExclude) continue;
     const edges = repo.languages?.edges ?? [];
+    const repoBytes = edges.reduce((sum, e) => sum + e.size, 0);
+    if (repoBytes <= 0) continue;
     for (const edge of edges) {
       const name = edge.node.name;
+      const share = edge.size / repoBytes;
       const prev = totals.get(name) ?? { name, color: edge.node.color || "#3FB950", size: 0 };
-      prev.size += edge.size;
+      prev.size += share;
       totals.set(name, prev);
     }
   }
   const sorted = [...totals.values()].sort((a, b) => b.size - a.size);
-  const totalBytes = sorted.reduce((sum, l) => sum + l.size, 0);
-  if (totalBytes === 0) return [];
+  const totalWeight = sorted.reduce((sum, l) => sum + l.size, 0);
+  if (totalWeight === 0) return [];
   return sorted.map((l) => ({
     name: l.name,
     color: l.color,
-    size: l.size,
-    percent: (l.size / totalBytes) * 100,
+    size: Number(l.size.toFixed(4)),
+    percent: (l.size / totalWeight) * 100,
   }));
 }
 
@@ -166,7 +172,7 @@ async function main() {
   const repoNodes = user.repositories.nodes ?? [];
   const privateCount = repoNodes.filter((r) => r.isPrivate).length;
   const stars = repoNodes.reduce((sum, r) => sum + (r.stargazerCount ?? 0), 0);
-  const freshLanguages = aggregateLanguages(repoNodes);
+  const freshLanguages = aggregateLanguages(repoNodes, config.username);
 
   // If this run could NOT read private repos (e.g. default Actions GITHUB_TOKEN),
   // preserve existing private-inclusive languages & repo count so we never downgrade them.
