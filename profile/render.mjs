@@ -39,8 +39,55 @@ for (const val of Object.values(simpleIcons)) {
   }
 }
 
-// Custom minimal vector icons for logos missing from simple-icons
+// Custom authentic multi-color official brand icons
 const CUSTOM_ICONS = {
+  python: {
+    raw: true,
+    markup:
+      `<path fill="#3776AB" d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.9S0 5.789 0 11.969c0 6.18 3.403 5.96 3.403 5.96h2.03v-2.867s-.109-3.42 3.35-3.42h5.766s3.24.052 3.24-3.148V3.202S18.28 0 11.914 0zM8.708 1.85c.578 0 1.046.47 1.046 1.052 0 .581-.468 1.051-1.046 1.051-.579 0-1.046-.47-1.046-1.051 0-.582.467-1.052 1.046-1.052z"/>` +
+      `<path fill="#FFD43B" d="M12.087 24c6.093 0 5.713-2.656 5.713-2.656l-.007-2.752h-5.814v-.826h8.121S24 18.211 24 12.031c0-6.18-3.403-5.96-3.403-5.96h-2.03v2.867s.109 3.42-3.35 3.42H9.451s-3.24-.052-3.24 3.148v5.292S5.72 24 12.087 24zm3.206-1.85c-.579 0-1.046-.47-1.046-1.052 0-.581.467-1.051 1.046-1.051.578 0 1.046.47 1.046 1.051 0 .582-.468 1.052-1.046 1.052z"/>`,
+  },
+  flutter: {
+    raw: true,
+    markup:
+      `<path fill="#54C5F8" d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z"/>` +
+      `<path fill="#01579B" d="M14.314 24l7.37-.002-6.458-6.468-3.68 3.684L14.314 24z"/>` +
+      `<path fill="#29B6F6" d="M7.857 17.53l3.69 3.684 3.68-3.684-3.68-3.683-3.69 3.683z"/>`,
+  },
+  kotlin: {
+    raw: true,
+    markup:
+      `<defs><linearGradient id="kt-grad" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#E44857"/><stop offset="50%" stop-color="#C711E1"/><stop offset="100%" stop-color="#7F52FF"/>` +
+      `</linearGradient></defs>` +
+      `<path fill="url(#kt-grad)" d="M22.5 22.5H1.5V1.5h21L12 12l10.5 10.5z"/>`,
+  },
+  jetpackcompose: {
+    raw: true,
+    markup:
+      `<path fill="#4285F4" d="M12 1.2L2.6 6.6v10.8L12 22.8l9.4-5.4V6.6L12 1.2zm0 2.55l7.2 4.15v8.2L12 20.25 4.8 16.1V7.9L12 3.75z"/>` +
+      `<path fill="#3DDC84" d="M12 5.4L6.25 8.7v6.6L12 18.6l5.75-3.3V8.7L12 5.4zm0 2.3l3.75 2.15v4.3L12 16.3l-3.75-2.15v-4.3L12 7.7z"/>` +
+      `<path fill="#073042" d="M12 8.7L9.15 10.35v3.3L12 15.3l2.85-1.65v-3.3L12 8.7z"/>` +
+      `<path fill="#3DDC84" d="M12 1.2L2.6 6.6 12 12l9.4-5.4L12 1.2z" opacity="0.22"/>`,
+  },
+  googlegemini: {
+    raw: true,
+    markup:
+      `<defs><linearGradient id="gm-grad" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#4285F4"/><stop offset="52%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/>` +
+      `</linearGradient></defs>` +
+      `<path fill="url(#gm-grad)" d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/>`,
+  },
+  n8n: {
+    raw: true,
+    markup:
+      `<path fill="none" stroke="#EA4B71" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M5.4 12h4.2l2.1-3.2h3.4M9.6 12l2.1 3.2h3.4"/>` +
+      `<circle cx="3.2" cy="12" r="2.2" fill="none" stroke="#EA4B71" stroke-width="1.9"/>` +
+      `<circle cx="17.6" cy="8.8" r="2.2" fill="none" stroke="#EA4B71" stroke-width="1.9"/>` +
+      `<circle cx="17.6" cy="15.2" r="2.2" fill="none" stroke="#EA4B71" stroke-width="1.9"/>` +
+      `<circle cx="21.4" cy="8.8" r="1.4" fill="#EA4B71"/>` +
+      `<circle cx="21.4" cy="15.2" r="1.4" fill="#EA4B71"/>`,
+  },
   dbt: {
     hex: "FF694B",
     path: "M12 2L14.8 7.6L20.4 4.8L17.6 10.4L23.2 12L17.6 13.6L20.4 19.2L14.8 16.4L12 22L9.2 16.4L3.6 19.2L6.4 13.6L0.8 12L6.4 10.4L3.6 4.8L9.2 7.6L12 2ZM12 8.2L8.2 12L12 15.8L15.8 12L12 8.2Z",
@@ -191,34 +238,6 @@ function iconColorForMode(hex, mode) {
 function renderIconMarkup(item, size, mode, fallbackColor) {
   const slug = item.slug;
   const custom = CUSTOM_ICONS[item.icon || slug];
-  if (slug && ICON_BY_SLUG.has(slug)) {
-    const icon = ICON_BY_SLUG.get(slug);
-    const fill = iconColorForMode(icon.hex, mode);
-    const s = size / 24;
-    if (slug === "python") {
-      // Official two-tone Python emblem (blue top snake + yellow bottom snake)
-      const blue = mode === "dark" ? "#4B8BBE" : "#3776AB";
-      const yellow = mode === "dark" ? "#FFD43B" : "#E6B400";
-      const gid = `py-${mode}`;
-      return (
-        `<defs>` +
-        `<clipPath id="${gid}-t"><path d="M0 0h24v12H13v1H0z"/></clipPath>` +
-        `<clipPath id="${gid}-b"><path d="M0 12h11v1h13v11H0z"/></clipPath>` +
-        `</defs>` +
-        `<g transform="scale(${s.toFixed(4)})">` +
-        `<path d="${icon.path}" fill="${blue}" clip-path="url(#${gid}-t)"/>` +
-        `<path d="${icon.path}" fill="${yellow}" clip-path="url(#${gid}-b)"/>` +
-        `</g>`
-      );
-    }
-    if (mode === "light" && slug === "javascript") {
-      return (
-        `<rect x="0" y="0" width="${size}" height="${size}" rx="4" fill="#1B2E21"/>` +
-        `<g transform="scale(${s.toFixed(4)})"><path d="${icon.path}" fill="#F7DF1E"/></g>`
-      );
-    }
-    return `<g transform="scale(${s.toFixed(4)})"><path d="${icon.path}" fill="${fill}"/></g>`;
-  }
   if (custom) {
     const s = size / 24;
     const col = iconColorForMode(custom.hex, mode) || fallbackColor;
@@ -236,6 +255,18 @@ function renderIconMarkup(item, size, mode, fallbackColor) {
       );
     }
     return `<g transform="scale(${s.toFixed(4)})"><path d="${custom.path}" fill="${col}"/></g>`;
+  }
+  if (slug && ICON_BY_SLUG.has(slug)) {
+    const icon = ICON_BY_SLUG.get(slug);
+    const fill = iconColorForMode(icon.hex, mode);
+    const s = size / 24;
+    if (mode === "light" && slug === "javascript") {
+      return (
+        `<rect x="0" y="0" width="${size}" height="${size}" rx="4" fill="#1B2E21"/>` +
+        `<g transform="scale(${s.toFixed(4)})"><path d="${icon.path}" fill="#F7DF1E"/></g>`
+      );
+    }
+    return `<g transform="scale(${s.toFixed(4)})"><path d="${icon.path}" fill="${fill}"/></g>`;
   }
   // Minimal geometric fallback
   return (
@@ -1083,11 +1114,10 @@ async function renderLinkCard(link, index, colors, mode, fonts) {
   const chars = link.label + link.handle + "↗";
   const css = "";
 
-  const iconMarkup = renderIconMarkup(link, 26, mode, colors.accent);
+  const iconMarkup = renderIconMarkup(link, 44, mode, colors.accent);
   const body =
     `<g>` +
-    `<rect x="20" y="21" width="50" height="50" rx="11" fill="${colors.tile}" stroke="${colors.border}" stroke-width="1"/>` +
-    `<g transform="translate(32, 33)">${iconMarkup}</g>` +
+    `<g transform="translate(24, 24)">${iconMarkup}</g>` +
     `<text x="84" y="43" font-size="16" font-weight="700" fill="${colors.text}">${esc(link.label)}</text>` +
     `<text x="84" y="64" font-size="12" font-weight="400" fill="${colors.muted}">${esc(link.handle)}</text>` +
     `<text x="${W - 22}" y="42" text-anchor="end" font-size="15" font-weight="400" fill="${colors.muted}">↗</text>` +

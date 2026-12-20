@@ -1,4 +1,5 @@
 node_modules/
+extra/
 preview.html
 _verify/
 .DS_Store
