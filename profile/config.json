@@ -1,0 +1,133 @@
+{
+  "username": "muneeb-ahmad-cs",
+  "displayName": "MUNEEB",
+  "role": "AI Engineer building SaaS, web & mobile apps",
+  "location": "Islamabad, Pakistan",
+  "about": [
+    {
+      "message": "shipping CatchyChat, VidTweaker & TempoNumber",
+      "date": "today",
+      "head": true
+    },
+    {
+      "message": "exploring RAG, LangChain & n8n AI agents",
+      "date": "this week"
+    },
+    {
+      "message": "ML intern at FlyRank AI",
+      "date": "Aug 2026"
+    },
+    {
+      "message": "built RetailDW, ServiceAI & LifeLines",
+      "date": "2025"
+    },
+    {
+      "message": "23 AI certs · IBM, Google & DeepLearning.AI",
+      "date": "2024"
+    },
+    {
+      "message": "init: BS CS @ UET Taxila, Pakistan",
+      "date": "2023"
+    }
+  ],
+  "stack": [
+    { "name": "Python", "slug": "python" },
+    { "name": "TypeScript", "slug": "typescript" },
+    { "name": "JavaScript", "slug": "javascript" },
+    { "name": "Next.js", "slug": "nextdotjs" },
+    { "name": "React", "slug": "react" },
+    { "name": "Node.js", "slug": "nodedotjs" },
+    { "name": "Supabase", "slug": "supabase" },
+    { "name": "Flutter", "slug": "flutter" },
+    { "name": "Kotlin", "slug": "kotlin" },
+    { "name": "Compose", "slug": "jetpackcompose" },
+    { "name": "Snowflake", "slug": "snowflake" },
+    { "name": "dbt", "slug": "dbt" },
+    { "name": "scikit-learn", "slug": "scikitlearn" },
+    { "name": "Gemini", "slug": "googlegemini" },
+    { "name": "n8n", "slug": "n8n" },
+    { "name": "Cloudflare", "slug": "cloudflare" }
+  ],
+  "projects": [
+    {
+      "name": "CatchyChat",
+      "url": "https://catchychat.vercel.app",
+      "description": "Free browser chat across 180+ countries with 10 live multiplayer games.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Next.js", "Realtime", "Games"]
+    },
+    {
+      "name": "VidTweaker",
+      "url": "https://vidtweaker.vercel.app",
+      "description": "Privacy-first 20-tool in-browser video & audio studio. Zero uploads.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["WebAssembly", "FFmpeg", "WebCodecs"]
+    },
+    {
+      "name": "retaildw-analytics-engine",
+      "url": "https://github.com/muneeb-ahmad-cs/retaildw-analytics-engine",
+      "description": "Modern retail data warehouse & Gemini GenAI SQL analytics dashboard.",
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "tags": ["Snowflake", "dbt", "Gemini"]
+    },
+    {
+      "name": "service-ai-app",
+      "url": "https://github.com/muneeb-ahmad-cs/service-ai-app",
+      "description": "AI home services booking app with Urdu voice parsing & WhatsApp flow.",
+      "language": "Dart",
+      "languageColor": "#00B4AB",
+      "tags": ["Flutter", "Supabase", "Urdu NLP"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Portfolio",
+      "handle": "muneebahmad",
+      "url": "https://muneebahmad-lake.vercel.app",
+      "icon": "globe"
+    },
+    {
+      "label": "GitHub",
+      "handle": "@muneeb-ahmad-cs",
+      "url": "https://github.com/muneeb-ahmad-cs",
+      "slug": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "muneeb-ahmad",
+      "url": "https://www.linkedin.com/in/muneeb-ahmad-8275432a4/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "muneeb.ahmad.cs",
+      "url": "mailto:muneeb.ahmad.cs@gmail.com",
+      "slug": "gmail"
+    }
+  ],
+  "theme": {
+    "light": {
+      "card": "#F6FBF7",
+      "tile": "#ECF5EE",
+      "border": "#D0E2D4",
+      "text": "#0D1F13",
+      "muted": "#4B6353",
+      "accent": "#1A7F37",
+      "squares": ["#EBEDF0", "#9BE9A8", "#40C463", "#30A14E", "#216E39"],
+      "portraitRamp": ["#DCF2E1", "#B7E6BF", "#7FD894", "#46C167", "#2A9D4B", "#1F7739", "#114D24"]
+    },
+    "dark": {
+      "card": "#0B110D",
+      "tile": "#111A14",
+      "border": "#1F3526",
+      "text": "#ECF7EE",
+      "muted": "#7E9A86",
+      "accent": "#3FB950",
+      "squares": ["#161B22", "#0E4429", "#006D32", "#26A641", "#39D353"],
+      "portraitRamp": ["#0C2618", "#0E4429", "#106033", "#1A8241", "#26A641", "#39D353", "#7AE582"]
+    }
+  }
+}
