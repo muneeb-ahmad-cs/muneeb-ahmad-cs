@@ -57,12 +57,12 @@
       "tags": ["WebAssembly", "FFmpeg", "WebCodecs"]
     },
     {
-      "name": "retaildw-analytics-engine",
-      "url": "https://github.com/muneeb-ahmad-cs/retaildw-analytics-engine",
-      "description": "Modern retail data warehouse & Gemini GenAI SQL analytics dashboard.",
-      "language": "Python",
-      "languageColor": "#3572A5",
-      "tags": ["Snowflake", "dbt", "Gemini"]
+      "name": "TempoNumber",
+      "url": "https://temponumber.devlop.workers.dev/",
+      "description": "324+ temporary phone numbers across 41+ countries for instant SMS & OTP.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Cloudflare", "SMS", "OTP"]
     },
     {
       "name": "service-ai-app",

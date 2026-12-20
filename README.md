@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/muneeb-ahmad-cs/retaildw-analytics-engine"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-2-light.svg"><img alt="retaildw-analytics-engine: Modern retail data warehouse &amp; Gemini GenAI SQL analytics dashboard." src="./profile/cards/project-2-dark.svg" width="49%"></picture></a>
+  <a href="https://temponumber.devlop.workers.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-2-light.svg"><img alt="TempoNumber: 324+ temporary phone numbers across 41+ countries for instant SMS &amp; OTP." src="./profile/cards/project-2-dark.svg" width="49%"></picture></a>
   <a href="https://github.com/muneeb-ahmad-cs/service-ai-app"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-3-light.svg"><img alt="service-ai-app: AI home services booking app with Urdu voice parsing &amp; WhatsApp flow." src="./profile/cards/project-3-dark.svg" width="49%"></picture></a>
 </p>
 
