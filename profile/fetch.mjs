@@ -19,6 +19,7 @@ const REPO_FIELDS = `
     nodes {
       name
       isPrivate
+      pushedAt
       stargazerCount
       languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
         edges {
@@ -114,6 +115,35 @@ function aggregateLanguages(repoNodes, excludeRepoName = "") {
   }));
 }
 
+function buildRecentActivity(repoNodes, excludeRepoName = "") {
+  // Never store private repo names, commit messages, or URLs in public github.json!
+  const lowerExclude = excludeRepoName.toLowerCase();
+  const sorted = [...repoNodes]
+    .filter((r) => r.pushedAt && r.name.toLowerCase() !== lowerExclude)
+    .sort((a, b) => new Date(b.pushedAt) - new Date(a.pushedAt));
+
+  const latestPrivate = sorted.find((r) => r.isPrivate);
+  const latestPublic = sorted.find((r) => !r.isPrivate);
+  const items = [];
+
+  if (latestPrivate) {
+    items.push({
+      isPrivate: true,
+      message: "pushed updates to a private repo",
+      pushedAt: latestPrivate.pushedAt,
+    });
+  }
+  if (latestPublic) {
+    items.push({
+      isPrivate: false,
+      message: `updated ${latestPublic.name}`,
+      pushedAt: latestPublic.pushedAt,
+    });
+  }
+
+  return items.sort((a, b) => new Date(b.pushedAt) - new Date(a.pushedAt));
+}
+
 async function runGraphQL(token, query, variables, userAgent) {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
@@ -173,10 +203,19 @@ async function main() {
   const privateCount = repoNodes.filter((r) => r.isPrivate).length;
   const stars = repoNodes.reduce((sum, r) => sum + (r.stargazerCount ?? 0), 0);
   const freshLanguages = aggregateLanguages(repoNodes, config.username);
+  const freshRecentActivity = buildRecentActivity(repoNodes, config.username);
 
   // If this run could NOT read private repos (e.g. default Actions GITHUB_TOKEN),
-  // preserve existing private-inclusive languages & repo count so we never downgrade them.
+  // preserve existing private-inclusive languages, repo count & private activity timestamp.
   const keepExistingPrivate = privateCount === 0 && existing?.includesPrivateRepos === true;
+  let recentActivity = freshRecentActivity;
+  if (keepExistingPrivate && Array.isArray(existing?.recentActivity)) {
+    const prevPriv = existing.recentActivity.find((a) => a.isPrivate);
+    const curPub = freshRecentActivity.find((a) => !a.isPrivate);
+    recentActivity = [prevPriv, curPub]
+      .filter(Boolean)
+      .sort((a, b) => new Date(b.pushedAt) - new Date(a.pushedAt));
+  }
 
   const output = {
     fetchedAt: new Date().toISOString(),
@@ -195,6 +234,7 @@ async function main() {
     },
     streaks,
     languages: keepExistingPrivate ? existing.languages : freshLanguages,
+    recentActivity,
     weeks: weeks.map((w) =>
       w.contributionDays.map((d) => ({
         date: d.date,

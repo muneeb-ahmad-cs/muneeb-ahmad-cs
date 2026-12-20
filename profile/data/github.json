@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T08:45:17.677Z",
+  "fetchedAt": "2026-12-20T08:52:09.322Z",
   "sample": false,
   "login": "muneeb-ahmad-cs",
   "includesPrivateRepos": true,
@@ -29,14 +29,14 @@
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "size": 3.8038,
-      "percent": 25.358523162103808
+      "size": 3.7743,
+      "percent": 25.161738777184983
     },
     {
       "name": "Python",
       "color": "#3572A5",
       "size": 2.5656,
-      "percent": 17.104208148795156
+      "percent": 17.10420833710673
     },
     {
       "name": "Kotlin",
@@ -47,8 +47,8 @@
     {
       "name": "JavaScript",
       "color": "#f1e05a",
-      "size": 1.8713,
-      "percent": 12.475571678159286
+      "size": 1.8727,
+      "percent": 12.48465686105314
     },
     {
       "name": "Dart",
@@ -65,20 +65,20 @@
     {
       "name": "CSS",
       "color": "#663399",
-      "size": 0.7935,
-      "percent": 5.289956948957845
+      "size": 0.7946,
+      "percent": 5.297171677796808
     },
     {
       "name": "HTML",
       "color": "#e34c26",
-      "size": 0.5152,
-      "percent": 3.4345650084683794
+      "size": 0.5175,
+      "percent": 3.4503065601052723
     },
     {
       "name": "Astro",
       "color": "#ff5a03",
-      "size": 0.4194,
-      "percent": 2.796327888421611
+      "size": 0.4442,
+      "percent": 2.9610570298460206
     },
     {
       "name": "C++",
@@ -96,7 +96,7 @@
       "name": "PLpgSQL",
       "color": "#336790",
       "size": 0.0327,
-      "percent": 0.2180567701384405
+      "percent": 0.2180703619515711
     },
     {
       "name": "Swift",
@@ -121,6 +121,18 @@
       "color": "#438eff",
       "size": 0.0002,
       "percent": 0.001076912068004163
+    }
+  ],
+  "recentActivity": [
+    {
+      "isPrivate": true,
+      "message": "pushed updates to a private repo",
+      "pushedAt": "2026-12-20T07:50:10Z"
+    },
+    {
+      "isPrivate": false,
+      "message": "updated ai-interview-coach",
+      "pushedAt": "2026-12-11T10:50:43Z"
     }
   ],
   "weeks": [

@@ -193,10 +193,23 @@ function renderIconMarkup(item, size, mode, fallbackColor) {
   const custom = CUSTOM_ICONS[item.icon || slug];
   if (slug && ICON_BY_SLUG.has(slug)) {
     const icon = ICON_BY_SLUG.get(slug);
-    let fill = iconColorForMode(icon.hex, mode);
+    const fill = iconColorForMode(icon.hex, mode);
     const s = size / 24;
     if (slug === "python") {
-      fill = mode === "dark" ? "#39D353" : "#1F883D";
+      // Official two-tone Python emblem (blue top snake + yellow bottom snake)
+      const blue = mode === "dark" ? "#4B8BBE" : "#3776AB";
+      const yellow = mode === "dark" ? "#FFD43B" : "#E6B400";
+      const gid = `py-${mode}`;
+      return (
+        `<defs>` +
+        `<clipPath id="${gid}-t"><path d="M0 0h24v12H13v1H0z"/></clipPath>` +
+        `<clipPath id="${gid}-b"><path d="M0 12h11v1h13v11H0z"/></clipPath>` +
+        `</defs>` +
+        `<g transform="scale(${s.toFixed(4)})">` +
+        `<path d="${icon.path}" fill="${blue}" clip-path="url(#${gid}-t)"/>` +
+        `<path d="${icon.path}" fill="${yellow}" clip-path="url(#${gid}-b)"/>` +
+        `</g>`
+      );
     }
     if (mode === "light" && slug === "javascript") {
       return (
@@ -506,10 +519,33 @@ async function renderHeaderCard(config, colors, mode, _portrait, fonts) {
   });
 }
 
-// ---------- CARD 2: ABOUT (git log --graph, 1280 wide) ----------
-async function renderAboutCard(config, colors, mode, fonts) {
+function formatActivityDate(iso, referenceIso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  const ref = referenceIso ? new Date(referenceIso) : new Date();
+  const dDay = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const rDay = Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate());
+  const diffDays = Math.round((rDay - dDay) / 86400000);
+  if (diffDays === 0) return "today";
+  if (diffDays === 1) return "yesterday";
+  if (diffDays > 1 && diffDays < 7) return `${diffDays}d ago`;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+// ---------- CARD 2: ABOUT (Hybrid live git log --graph, 1280 wide) ----------
+async function renderAboutCard(config, data, colors, mode, fonts) {
   const W = 1280;
-  const commits = config.about;
+  const liveRows = Array.isArray(data?.recentActivity)
+    ? data.recentActivity.slice(0, 2).map((act, idx) => ({
+        message: act.message,
+        date: formatActivityDate(act.pushedAt, data.fetchedAt),
+        head: idx === 0,
+        isLive: true,
+        isPrivate: Boolean(act.isPrivate),
+      }))
+    : [];
+  const commits = [...liveRows, ...config.about];
   const rowH = 46;
   const startY = 82;
   const H = startY + commits.length * rowH + 22;
@@ -519,20 +555,21 @@ async function renderAboutCard(config, colors, mode, fonts) {
   const rightX = W - 34;
 
   const lineLen = (commits.length - 1) * rowH;
+  const headerMeta = liveRows.length > 0 ? "git log --graph · live + milestones" : "git log --graph";
   let body = cardHeaderMarkup({
     x: 28,
     y: 40,
     title: "about",
-    meta: "git log --graph",
+    meta: headerMeta,
     colors,
     width: W,
   });
 
-  // Subtle background guide rail + animated green branch line
+  // Subtle background guide rail + solid green branch line
   body += `<line x1="${lineX}" y1="${startY}" x2="${lineX}" y2="${startY + lineLen}" stroke="${colors.border}" stroke-width="2.2"/>`;
-  body += `<line class="branch" x1="${lineX}" y1="${startY}" x2="${lineX}" y2="${startY + lineLen}" stroke="${colors.accent}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${lineLen}" stroke-dashoffset="0"/>`;
+  body += `<line x1="${lineX}" y1="${startY}" x2="${lineX}" y2="${startY + lineLen}" stroke="${colors.accent}" stroke-width="2.6" stroke-linecap="round"/>`;
 
-  let chars = "about git log --graph (HEAD -> main) ";
+  let chars = `about ${headerMeta} (HEAD -> main) `;
   const css = "";
 
   commits.forEach((item, i) => {
@@ -718,8 +755,8 @@ function allocate100Squares(langs, mode = "dark") {
   const top = langs.slice(0, 5);
   const restPct = langs.slice(5).reduce((s, l) => s + l.percent, 0);
   const colorOverride = (name, fallback) => {
-    // Distinct color for Python so it never blends into TypeScript's blue (#3178C6)
-    if (name === "Python") return mode === "dark" ? "#39D353" : "#1F883D";
+    // Distinct warm Python gold/amber so it stands out from TypeScript blue (#3178C6) & JS yellow (#F1E05A)
+    if (name === "Python") return mode === "dark" ? "#F59E0B" : "#D97706";
     return fallback || "#3FB950";
   };
   const buckets = top.map((l) => ({
@@ -1264,7 +1301,7 @@ async function main() {
   for (const mode of ["light", "dark"]) {
     const colors = config.theme[mode];
     outputs.push([`header-${mode}.svg`, await renderHeaderCard(config, colors, mode, portrait, fonts)]);
-    outputs.push([`about-${mode}.svg`, await renderAboutCard(config, colors, mode, fonts)]);
+    outputs.push([`about-${mode}.svg`, await renderAboutCard(config, data, colors, mode, fonts)]);
     outputs.push([`stack-${mode}.svg`, await renderStackCard(config, colors, mode, fonts)]);
     outputs.push([`stats-${mode}.svg`, await renderStatsCard(data, colors, mode, fonts)]);
     outputs.push([`languages-${mode}.svg`, await renderLanguagesCard(data, colors, mode, fonts)]);
