@@ -193,8 +193,11 @@ function renderIconMarkup(item, size, mode, fallbackColor) {
   const custom = CUSTOM_ICONS[item.icon || slug];
   if (slug && ICON_BY_SLUG.has(slug)) {
     const icon = ICON_BY_SLUG.get(slug);
-    const fill = iconColorForMode(icon.hex, mode);
+    let fill = iconColorForMode(icon.hex, mode);
     const s = size / 24;
+    if (slug === "python") {
+      fill = mode === "dark" ? "#39D353" : "#1F883D";
+    }
     if (mode === "light" && slug === "javascript") {
       return (
         `<rect x="0" y="0" width="${size}" height="${size}" rx="4" fill="#1B2E21"/>` +
@@ -710,13 +713,18 @@ async function renderStatsCard(data, colors, mode, fonts) {
 }
 
 // ---------- CARD 5: LANGUAGES (630 x 350, half-width) ----------
-function allocate100Squares(langs) {
+function allocate100Squares(langs, mode = "dark") {
   if (!langs.length) return [];
   const top = langs.slice(0, 5);
   const restPct = langs.slice(5).reduce((s, l) => s + l.percent, 0);
+  const colorOverride = (name, fallback) => {
+    // Distinct color for Python so it never blends into TypeScript's blue (#3178C6)
+    if (name === "Python") return mode === "dark" ? "#39D353" : "#1F883D";
+    return fallback || "#3FB950";
+  };
   const buckets = top.map((l) => ({
     name: l.name === "Jupyter Notebook" ? "Jupyter" : l.name,
-    color: l.color || "#3FB950",
+    color: colorOverride(l.name, l.color),
     exact: l.percent,
   }));
   if (restPct >= 0.4) {
@@ -750,7 +758,7 @@ async function renderLanguagesCard(data, colors, mode, fonts) {
     width: W,
   });
 
-  const buckets = allocate100Squares(data.languages);
+  const buckets = allocate100Squares(data.languages, mode);
   const gridCells = [];
   for (const b of buckets) {
     for (let i = 0; i < b.count; i++) {
